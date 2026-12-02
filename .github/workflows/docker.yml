@@ -48,6 +48,9 @@ jobs:
           npm install --no-save @modelcontextprotocol/sdk
           node scripts/mcp-smoke.mjs http://localhost:8000/mcp
 
+      - name: E2E - call the directions tool against a real route
+        run: node scripts/mcp-e2e.mjs http://localhost:8000/mcp
+
       - name: Container logs
         if: always()
         run: docker logs transit-mcp || true
