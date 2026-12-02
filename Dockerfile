@@ -11,10 +11,15 @@ RUN apt-get update \
 
 WORKDIR /app
 
-# Build busnearby-mcp from source.
-# NOTE: this tracks the default branch at build time. For reproducible
-# builds, replace the clone with a specific commit (git checkout <sha>).
-RUN git clone --depth 1 https://github.com/Shmuelmb/busnearby-mcp.git
+# Build busnearby-mcp from source, pinned to a specific commit for
+# reproducibility.
+ARG BUSNEARBY_COMMIT=f400006d8a1d295268e6ec9da84a185ef87265da
+RUN git clone https://github.com/Shmuelmb/busnearby-mcp.git \
+ && git -C busnearby-mcp checkout "${BUSNEARBY_COMMIT}"
+
+# Overlay our geocoder: upstream's /geocode is CAPTCHA-protected (403 from
+# any server). patches/geocode.ts swaps it for OpenStreetMap Nominatim.
+COPY patches/geocode.ts /app/busnearby-mcp/src/api/geocode.ts
 
 WORKDIR /app/busnearby-mcp
 RUN npm install && npm run build
