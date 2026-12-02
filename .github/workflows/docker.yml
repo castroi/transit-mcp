@@ -48,8 +48,14 @@ jobs:
           npm install --no-save @modelcontextprotocol/sdk
           node scripts/mcp-smoke.mjs http://localhost:8000/mcp
 
-      - name: E2E - call the directions tool against a real route
-        run: node scripts/mcp-e2e.mjs http://localhost:8000/mcp
+      # Informational, NON-blocking: the upstream Bus Nearby API returns
+      # 403 Forbidden to GitHub-hosted runners (IP/geo restriction), so a
+      # failure here does not fail the job. Run it from an Israeli IP to
+      # make it meaningful (e.g. a self-hosted runner).
+      - name: E2E - call the directions tool against a real route (informational)
+        run: |
+          node scripts/mcp-e2e.mjs http://localhost:8000/mcp \
+            || echo "::warning title=e2e directions::directions call failed (likely upstream API geo/IP block from the CI runner)"
 
       - name: Container logs
         if: always()
