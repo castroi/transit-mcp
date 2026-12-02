@@ -1,0 +1,41 @@
+name: docker-build
+
+# Verifies the image builds and that the wrapped MCP server actually
+# boots and binds its HTTP port (the two things that can't be checked
+# without running it). Runs on every push / PR and can be run manually.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t transit-mcp:ci .
+
+      - name: Start container
+        run: docker run -d --name transit-mcp -e PORT=8000 -p 8000:8000 transit-mcp:ci
+
+      - name: Wait for the MCP endpoint to respond
+        run: |
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/mcp || true)
+            echo "attempt $i -> HTTP $code"
+            # Any real HTTP status (even 400/404/405) proves supergateway
+            # booted and bound the port. "000" = connection refused -> retry.
+            if [ -n "$code" ] && [ "$code" != "000" ]; then
+              echo "Server is up (HTTP $code)."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Server did not respond in time."
+          exit 1
+
+      - name: Container logs
+        if: always()
+        run: docker logs transit-mcp || true
