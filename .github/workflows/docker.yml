@@ -48,6 +48,11 @@ jobs:
           npm install --no-save @modelcontextprotocol/sdk
           node scripts/mcp-smoke.mjs http://localhost:8000/mcp
 
+      # Blocking: the geocoder now uses OpenStreetMap Nominatim, which works
+      # from any IP — so this must pass (unlike the Bus Nearby endpoints).
+      - name: Geocode check (Nominatim)
+        run: node scripts/mcp-geocode.mjs http://localhost:8000/mcp
+
       # Informational, NON-blocking: the upstream Bus Nearby API returns
       # 403 Forbidden to GitHub-hosted runners (IP/geo restriction), so a
       # failure here does not fail the job. Run it from an Israeli IP to
