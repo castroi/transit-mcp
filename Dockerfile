@@ -17,9 +17,13 @@ ARG BUSNEARBY_COMMIT=f400006d8a1d295268e6ec9da84a185ef87265da
 RUN git clone https://github.com/Shmuelmb/busnearby-mcp.git \
  && git -C busnearby-mcp checkout "${BUSNEARBY_COMMIT}"
 
-# Overlay our geocoder: upstream's /geocode is CAPTCHA-protected (403 from
-# any server). patches/geocode.ts swaps it for OpenStreetMap Nominatim.
+# Overlay our patches:
+#  - geocode.ts: upstream /geocode is CAPTCHA-protected (403 from any
+#    server); swapped for OpenStreetMap Nominatim.
+#  - directions.ts: compact, Israel-local-time output instead of the raw
+#    ~250 KB OpenTripPlanner dump.
 COPY patches/geocode.ts /app/busnearby-mcp/src/api/geocode.ts
+COPY patches/directions.ts /app/busnearby-mcp/src/api/directions.ts
 
 WORKDIR /app/busnearby-mcp
 RUN npm install && npm run build
