@@ -1,18 +1,25 @@
 name: docker-build
 
-# Verifies the image builds and that the wrapped MCP server actually
-# boots and binds its HTTP port (the two things that can't be checked
-# without running it). Runs on every push / PR and can be run manually.
+# Verifies the image builds, that the wrapped MCP server boots and binds
+# its HTTP port, and that it answers a real MCP handshake exposing the
+# expected tools. Runs on every push / PR and can be run manually.
+#
+# NOTE: the job is named "check" on purpose — the branch ruleset on the
+# default branch requires a status check with the context "check".
 on:
   push:
   pull_request:
   workflow_dispatch:
 
 jobs:
-  build-and-smoke:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
 
       - name: Build image
         run: docker build -t transit-mcp:ci .
@@ -35,6 +42,11 @@ jobs:
           done
           echo "Server did not respond in time."
           exit 1
+
+      - name: MCP handshake + tools check
+        run: |
+          npm install --no-save @modelcontextprotocol/sdk
+          node scripts/mcp-smoke.mjs http://localhost:8000/mcp
 
       - name: Container logs
         if: always()
