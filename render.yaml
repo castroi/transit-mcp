@@ -1,0 +1,13 @@
+# Render Blueprint. Commit this next to the Dockerfile in a Git repo,
+# then in Render: New + -> Blueprint -> pick the repo.
+# (If "runtime: docker" is rejected by your Render account, use "env: docker" instead.)
+services:
+  - type: web
+    name: busnearby-mcp
+    runtime: docker
+    plan: free
+    region: frankfurt        # closest Render region to Israel
+    dockerfilePath: ./Dockerfile
+    autoDeploy: true
+    # No healthCheckPath on purpose: /mcp expects POST, so an HTTP health
+    # check would report unhealthy. Render's default port check is enough.
