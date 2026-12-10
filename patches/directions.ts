@@ -103,6 +103,10 @@ export class DirectionsAPI {
             base.line = leg.routeShortName || leg.routeLongName || undefined
             base.agency = leg.agencyName || undefined
             base.headsign = leg.headsign || undefined
+            // Platform / רציף to board at (and alight), when provided —
+            // mainly populated for rail and major bus terminals.
+            if (leg.from?.platformCode) base.departPlatform = leg.from.platformCode
+            if (leg.to?.platformCode) base.arrivePlatform = leg.to.platformCode
           }
           return base
         }),
